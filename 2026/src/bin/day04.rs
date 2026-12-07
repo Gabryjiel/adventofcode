@@ -6,50 +6,35 @@ fn main() {
     println!("Task B: {}", task_b(&input));
 }
 
-fn check_pattern(pattern: &str, code: &str) -> bool {
-    let mut candidate_pattern = String::from(pattern);
+fn matches_period(pattern: &[u8], code: &[u8]) -> bool {
+    if pattern.is_empty() {
+        return code.is_empty();
+    }
 
-    let mut j = 0;
-    while j < code.len() {
-        let code_fragment = code
-            .chars()
-            .skip(j)
-            .take(candidate_pattern.len())
-            .collect::<String>();
+    let mut pattern = pattern.to_vec();
 
-        for k in 0..code_fragment.len() {
-            match (
-                candidate_pattern.chars().nth(k),
-                code_fragment.chars().nth(k),
-            ) {
-                (Some('?'), Some('?')) => continue,
-                (Some(_), Some('?')) => continue,
-                (Some('?'), Some(x)) => {
-                    let mut new_pattern = String::with_capacity(candidate_pattern.len());
-                    new_pattern.push_str(&candidate_pattern[0..k]);
-                    new_pattern.push(x);
-                    new_pattern.push_str(&candidate_pattern[k + 1..]);
-                    candidate_pattern = new_pattern;
-                }
-                (Some(x), Some(y)) if x == y => continue,
-                (Some(_), Some(_)) => return false,
-                (a, b) => panic!("Invalid state! {a:?} {b:?}"),
+    for chunk in code.chunks(pattern.len()) {
+        for (&observed, slot) in chunk.iter().zip(&mut pattern) {
+            if observed == b'?' {
+                continue;
+            }
+            if *slot == b'?' {
+                *slot = observed;
+            } else if *slot != observed {
+                return false;
             }
         }
-
-        j += candidate_pattern.len()
     }
+
     true
 }
 
 fn get_minimum_length_pattern(code: &str) -> usize {
-    for i in 0..code.len() {
-        if check_pattern(&code[0..=i], code) {
-            return i + 1;
-        }
-    }
+    let bytes = code.as_bytes();
 
-    code.len()
+    (1..=bytes.len())
+        .find(|&period| matches_period(&bytes[..period], bytes))
+        .unwrap_or(bytes.len())
 }
 
 fn task_a(input: &str) -> usize {
