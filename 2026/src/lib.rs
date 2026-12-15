@@ -11,3 +11,10 @@ pub fn read_example(day: u8) -> String {
     );
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
+
+pub fn str_to_int(input: &str) -> i32 {
+    match input.parse() {
+        Err(err) => panic!("Parsing error: {input} {err:?}"),
+        Ok(x) => x,
+    }
+}
