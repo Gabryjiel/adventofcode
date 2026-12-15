@@ -1,0 +1,28 @@
+use aoc2026::read_input;
+
+fn main() {
+    let input = read_input(7);
+    println!("task a: {}", task_a(&input));
+    println!("task b: {}", task_b(&input));
+}
+
+fn task_a(input: &str) -> string {
+    todo!();
+}
+
+fn task_b(input: &str) -> i32 {
+    todo!();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use aoc2026::read_example;
+
+    #[test]
+    fn task_a_example_1() {
+        let input = read_example(7);
+        assert_eq!(task_a(&input), "10185,13797");
+    }
+
+}
