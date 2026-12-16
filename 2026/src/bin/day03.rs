@@ -22,7 +22,7 @@ fn parse_into_trees(input: &str) -> Vec<Vec<usize>> {
     trees
 }
 
-fn create_pairs(row: &Vec<usize>) -> Vec<(usize, usize)> {
+fn create_pairs_in_the_same_row(row: &[usize]) -> Vec<(usize, usize)> {
     let mut result = vec![];
 
     for i in 0..row.len() {
@@ -34,7 +34,7 @@ fn create_pairs(row: &Vec<usize>) -> Vec<(usize, usize)> {
     result
 }
 
-fn does_exist_in_trees(trees: &Vec<Vec<usize>>, y: usize, x: usize) -> bool {
+fn does_exist_in_trees(trees: &[Vec<usize>], y: usize, x: usize) -> bool {
     match trees.get(y) {
         Some(row) => row.contains(&x),
         None => false,
@@ -51,18 +51,16 @@ fn task_a(input: &str) -> usize {
             None => panic!("Invalid range"),
         };
 
-        let pairs = create_pairs(current_row);
+        let pairs = create_pairs_in_the_same_row(current_row);
 
         for pair in pairs {
             let distance = pair.1 - pair.0;
             let bottom_row = row + distance;
 
-            if does_exist_in_trees(&trees, row, pair.0)
-                && does_exist_in_trees(&trees, row, pair.1)
-                && does_exist_in_trees(&trees, bottom_row, pair.0)
+            if does_exist_in_trees(&trees, bottom_row, pair.0)
                 && does_exist_in_trees(&trees, bottom_row, pair.1)
             {
-                count += 1
+                count += 1;
             }
         }
     }
@@ -70,9 +68,77 @@ fn task_a(input: &str) -> usize {
     count
 }
 
+fn create_pairs_in_right_bottom_part(
+    y: &usize,
+    x: &usize,
+    trees: &[Vec<usize>],
+) -> Vec<(usize, usize)> {
+    let mut result = Vec::new();
+
+    for row_index in *y..trees.len() - 1 {
+        let row = match trees.get(row_index) {
+            Some(x) => x,
+            None => continue,
+        };
+
+        for column_index in *x + 1..trees.len() {
+            if row.contains(&column_index) {
+                result.push((row_index, column_index));
+            }
+        }
+    }
+
+    result
+}
+
 fn task_b(input: &str) -> usize {
     let trees = parse_into_trees(input);
     let mut count = 0;
+
+    for y1 in 0..trees.len() - 1 {
+        let current_row = match trees.get(y1) {
+            Some(x) => x,
+            None => panic!("Invalid tree range"),
+        };
+
+        for x1 in current_row {
+            let pairs = create_pairs_in_right_bottom_part(&y1, x1, &trees);
+
+            for (y2, x2) in pairs {
+                let delta_x = match x2.checked_sub(*x1) {
+                    Some(x) => x,
+                    None => continue,
+                };
+
+                let delta_y = match y2.checked_sub(y1) {
+                    Some(x) => x,
+                    None => continue,
+                };
+
+                let y3 = y2 + delta_x;
+                let x3 = match x2.checked_sub(delta_y) {
+                    Some(x) => x,
+                    None => continue,
+                };
+
+                let y4 = match y3.checked_sub(delta_y) {
+                    Some(x) => x,
+                    None => continue,
+                };
+
+                let x4 = match x3.checked_sub(delta_x) {
+                    Some(x) => x,
+                    None => continue,
+                };
+
+                if does_exist_in_trees(&trees, y3, x3)
+                    && does_exist_in_trees(&trees, y4, x4)
+                {
+                    count += 1;
+                }
+            }
+        }
+    }
 
     count
 }
@@ -155,7 +221,7 @@ mod tests {
 
     #[test]
     fn task_b_example_4() {
-        let example = "#####\n#####\n#####\n#####\n#####";
+        let example = "#######\n#######\n#######\n#######\n#######\n#######\n#######";
         assert_eq!(task_b(example), 196);
     }
 }
