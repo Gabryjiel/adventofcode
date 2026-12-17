@@ -1,18 +1,11 @@
 use std::collections::{HashMap, HashSet};
 
-use aoc2026::read_input;
+use aoc2026::{grid::Grid, read_input, str_to_int};
 
 fn main() {
     let input = read_input(6);
     println!("Task A: {}", task_a(&input));
     println!("Task B: {}", task_b(&input));
-}
-
-fn str_to_int(input: &str) -> i32 {
-    match input.parse() {
-        Err(err) => panic!("Parsing error: {input} {err:?}"),
-        Ok(x) => x,
-    }
 }
 
 fn parse_input(input: &str) -> HashMap<i32, HashSet<i32>> {
